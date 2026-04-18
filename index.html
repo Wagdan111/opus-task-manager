@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ar" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Opus — Task Manager</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Geist+Mono:wght@300;400;500&family=Geist:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  
+  </head>
+  <body>
+    <div class="ambient">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+    </div>
+
+    <!-- ════════════════ LOGIN ════════════════ -->
+    <div id="login-screen" class="screen active">
+      <div class="login-wrap">
+        <div class="login-brand">
+          <h1>Op<span>u</span>s</h1>
+          <p>Premium Task Manager</p>
+        </div>
+        <div class="glass">
+          <div class="tabs">
+            <button class="tab on" data-tab="login">Sign In</button>
+            <button class="tab" data-tab="register">Register</button>
+          </div>
+
+          <div id="tab-login">
+            <div class="field">
+              <label>Username</label>
+              <div class="iw">
+                <i>◈</i>
+                <input
+                  type="text"
+                  id="lu"
+                  placeholder="Enter username"
+                  autocomplete="username"
+                />
+              </div>
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <div class="iw">
+                <i>◉</i>
+                <input
+                  type="password"
+                  id="lp"
+                  placeholder="••••••••"
+                  autocomplete="current-password"
+                  onkeydown="if (event.key === 'Enter') login();"
+                />
+              </div>
+            </div>
+            <button class="btn-auth" onclick="login()">Sign in to Opus</button>
+          </div>
+
+          <div id="tab-register" style="display: none">
+            <div class="field">
+              <label>Username</label>
+              <div class="iw">
+                <i>◈</i>
+                <input
+                  type="text"
+                  id="ru"
+                  placeholder="Choose a username"
+                  autocomplete="username"
+                />
+              </div>
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <div class="iw">
+                <i>◉</i>
+                <input
+                  type="password"
+                  id="rp"
+                  placeholder="Min. 6 characters"
+                  autocomplete="new-password"
+                />
+              </div>
+            </div>
+            <div class="field">
+              <label>Confirm Password</label>
+              <div class="iw">
+                <i>◉</i>
+                <input
+                  type="password"
+                  id="rc"
+                  placeholder="Repeat password"
+                  autocomplete="new-password"
+                  onkeydown="if (event.key === 'Enter') register();"
+                />
+              </div>
+            </div>
+            <button class="btn-auth" onclick="register()">
+              Create Account
+            </button>
+          </div>
+
+          <div class="auth-msg" id="amsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ APP ════════════════ -->
+    <div id="app-screen" class="screen">
+      <header class="topbar">
+        <div class="tb-logo">Op<span>u</span>s</div>
+        <div class="tb-right">
+          <div class="user-pill">
+            <div class="u-av" id="uav">U</div>
+            <div class="u-name" id="uname">User</div>
+          </div>
+          <button
+            class="ib"
+            id="theme-btn"
+            onclick="togglePanel()"
+            title="Theme"
+          >
+            ◑
+          </button>
+          <button class="ib" onclick="logout()" title="Sign out">⇤</button>
+        </div>
+      </header>
+
+      <!-- Theme Panel -->
+      <div class="t-panel" id="t-panel">
+        <div class="p-title">// Accent Color</div>
+        <div class="swatches" id="swatches"></div>
+
+        <div class="hue-row">
+          <div class="p-title">// Custom Hue</div>
+          <input
+            class="hue-slider"
+            type="range"
+            id="hslider"
+            min="0"
+            max="359"
+            value="220"
+          />
+        </div>
+
+        <div class="mode-row">
+          <span class="mode-lbl">Light Mode</span>
+          <label class="tog">
+            <input type="checkbox" id="mtog" onchange="toggleMode()" />
+            <div class="tog-track"></div>
+            <div class="tog-thumb"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="s-label">Views</div>
+          <button class="nav on" data-f="all" onclick="setFilter('all', this)">
+            <div class="nav-l"><span class="ico">◎</span>All Tasks</div>
+            <span class="nbadge" id="nb-all">0</span>
+          </button>
+          <button
+            class="nav"
+            data-f="active"
+            onclick="setFilter('active', this)"
+          >
+            <div class="nav-l"><span class="ico">○</span>Active</div>
+            <span class="nbadge" id="nb-active">0</span>
+          </button>
+          <button class="nav" data-f="done" onclick="setFilter('done', this)">
+            <div class="nav-l"><span class="ico">●</span>Completed</div>
+            <span class="nbadge" id="nb-done">0</span>
+          </button>
+
+          <hr class="sdiv" />
+          <div class="s-label">Priority</div>
+          <button class="nav" data-f="high" onclick="setFilter('high', this)">
+            <div class="nav-l">
+              <span class="ico" style="color: #ff6b6b">▲</span>High
+            </div>
+            <span class="nbadge" id="nb-high">0</span>
+          </button>
+          <button class="nav" data-f="med" onclick="setFilter('med', this)">
+            <div class="nav-l">
+              <span class="ico" style="color: #ffc46b">▲</span>Medium
+            </div>
+            <span class="nbadge" id="nb-med">0</span>
+          </button>
+          <button class="nav" data-f="low" onclick="setFilter('low', this)">
+            <div class="nav-l">
+              <span class="ico" style="color: var(--accent)">▲</span>Low
+            </div>
+            <span class="nbadge" id="nb-low">0</span>
+          </button>
+
+          <hr class="sdiv" />
+          <button
+            class="nav"
+            style="color: var(--text3); font-size: 0.75rem"
+            onclick="clearDone()"
+          >
+            <div class="nav-l"><span class="ico">✕</span>Clear completed</div>
+          </button>
+
+          <div class="prog-card">
+            <div class="pc-top">
+              <span class="pc-t">Progress</span>
+              <span class="pc-pct" id="pc-pct">0%</span>
+            </div>
+            <div class="pbar">
+              <div class="pfill" id="pfill" style="width: 0%"></div>
+            </div>
+            <div class="pc-grid">
+              <div class="pc-stat">
+                <div class="pc-n" id="pc-total">0</div>
+                <div class="pc-l">Total</div>
+              </div>
+              <div class="pc-stat">
+                <div class="pc-n" id="pc-rem">0</div>
+                <div class="pc-l">Remaining</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+          <div class="greet">
+            <div class="greet-text">
+              <h1 id="greet-h">Hello, <em id="greet-name">there</em>.</h1>
+              <p id="greet-sub">Add your first task below.</p>
+            </div>
+            <div class="greet-date" id="greet-date"></div>
+          </div>
+
+          <div class="add-card">
+            <div class="add-r1">
+              <span class="add-plus">✦</span>
+              <input
+                type="text"
+                id="task-input"
+                placeholder="What needs to be done?"
+                maxlength="220"
+                onkeydown="if (event.key === 'Enter') addTask();"
+              />
+              <button class="btn-add" onclick="addTask()">Add task</button>
+            </div>
+            <div class="add-r2">
+              <select class="csel" id="tprio">
+                <option value="low">↑ Low</option>
+                <option value="med" selected>↑↑ Medium</option>
+                <option value="high">↑↑↑ High</option>
+              </select>
+              <select class="csel" id="tcat">
+                <option  value="">No category</option>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+                <option value="Health">Health</option>
+                <option value="Learning">Learning</option>
+                <option value="Errands">Errands</option>
+                <option value="Finance">Finance</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="task-list"></div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
